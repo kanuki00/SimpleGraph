@@ -28,6 +28,12 @@ namespace SimpleGraph
         [SerializeField]
         private float zoomFactor = 1.0f;
         [SerializeField]
+        private float zoomSpeed = 0.4f;
+        [SerializeField]
+        private float minZoom = 0.5f;
+        [SerializeField]
+        private float maxZoom = 2.0f;
+        [SerializeField]
         private Rect _zoomArea;
         [SerializeField]
         private const float zoomAreaScale = 10.0f;
@@ -216,14 +222,15 @@ namespace SimpleGraph
             // Handle zooming with the scroll wheel
             if (e.type == EventType.ScrollWheel)
             {
-                Vector2 mousePosition = e.mousePosition;
-                float zoomDelta = -e.delta.y * 0.005f; // Adjust the zoom delta for smoother zooming
-                float prevZoom = zoomFactor;
-                zoomFactor = Mathf.Clamp(zoomFactor + zoomDelta, 0.5f, 2f);
-
                 // Adjust panOffset to zoom around the mouse position
-                //Vector2 offset = mousePosition - new Vector2(position.width / 2f, position.height / 2f);
-                //panOffset -= offset * (zoomFactor - prevZoom) / zoomFactor;
+                Vector2 mousePosition = e.mousePosition;
+                Vector2 windowCenter = new Vector2(position.width / 2f, position.height / 2f);
+                Vector2 offset = mousePosition - windowCenter;
+                Vector2 mouseRelativePosition = (offset - panOffset) / zoomFactor;
+
+                zoomFactor = Mathf.Clamp(zoomFactor - zoomSpeed / e.delta.y, minZoom, maxZoom);
+
+                panOffset = mousePosition - windowCenter - mouseRelativePosition * zoomFactor;
 
                 e.Use();
             }
