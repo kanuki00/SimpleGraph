@@ -7,6 +7,8 @@ using System.Collections.Generic;
 using UnityEngine.Events;
 using SimpleGraph; 
 using UnityEditor;
+using UnityEngine.EventSystems;
+using Unity.VisualScripting;
 
 namespace SimpleGraph
 {
@@ -137,6 +139,7 @@ namespace SimpleGraph
                 case NodeType.StartNode:
                 case NodeType.EndNode:
                 case NodeType.InverterNode:
+                case NodeType.OrNode:
                     GUILayout.Label("Node Type: " + nodeType);
                     GUILayout.Space(10); 
                     if (GUILayout.Button("Edit in Hierarchy", GUILayout.Height(40),  GUILayout.Width(150)))
@@ -199,7 +202,8 @@ namespace SimpleGraph
         StartNode,
         InverterNode,
         TaskNode,
-        EndNode
+        EndNode,
+        OrNode
     }
 
     #if UNITY_EDITOR

@@ -77,6 +77,32 @@ namespace SimpleGraph {
                         ChangeNextNodeState(nextNode, !desiredCompletion);
                     }
                     break;
+                case NodeType.OrNode:
+                    if (node.previousNodes == null || node.previousNodes.Count == 0)
+                    {
+                        break;
+                    }
+
+                    bool hasCompletedPreviousNode = false;
+
+                    foreach (GraphNode previousNode in node.previousNodes)
+                    {
+                        if (previousNode.isCompleted)
+                        {
+                            hasCompletedPreviousNode = true;
+                            break;
+                        }
+                    }
+
+                    node.UpdateState("isActive", hasCompletedPreviousNode);
+                    node.UpdateState("isComplete", hasCompletedPreviousNode);
+
+                    foreach (GraphNode nextNode in node.nextNodes)
+                    {
+                        ChangeNextNodeState(nextNode, hasCompletedPreviousNode);
+                    }
+
+                    break;
                 default:
                     if (ArePreviousNodesCompleted(node))
                     {

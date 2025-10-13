@@ -7,6 +7,9 @@ using UnityEngine;
 using UnityEditor;
 using System.Collections.Generic;
 using System.IO;
+using UnityEngine.UIElements;
+using UnityEngine.Rendering;
+using Codice.CM.Common.Tree;
 
 
 namespace SimpleGraph
@@ -67,11 +70,14 @@ namespace SimpleGraph
         private void SetStartNode(GraphNode node)
         {
             startNode = node;
-            if (isConnecting) {
+            if (isConnecting)
+            {
                 isConnecting = false;
-            } else {
+            }
+            else
+            {
                 isConnecting = true;
-            }   
+            }
         }
 
         private void SetEndNode(GraphNode node)
@@ -82,16 +88,17 @@ namespace SimpleGraph
                 {
                     startNode.nextNodes.Add(node);
                 }
-                
+
                 if (!node.previousNodes.Contains(startNode))
                 {
                     node.previousNodes.Add(startNode);
                 }
-                
+
                 isConnecting = false;
                 startNode = null;
             }
-            else {
+            else
+            {
                 if (node.previousNodes.Count > 0)
                 {
                     GraphNode startNode = node.previousNodes[0];
@@ -149,9 +156,9 @@ namespace SimpleGraph
                 foreach (GraphNode nextNode in node.nextNodes)
                 {
                     // Start from the right center
-                    Vector3 startPos = new Vector3(node.windowRect.x + node.windowRect.width, node.windowRect.y + (node.windowRect.height / 2), 0); 
+                    Vector3 startPos = new Vector3(node.windowRect.x + node.windowRect.width, node.windowRect.y + (node.windowRect.height / 2), 0);
                     // End at the left center
-                    Vector3 endPos = new Vector3(nextNode.windowRect.x, nextNode.windowRect.y + nextNode.windowRect.height / 2, 0); 
+                    Vector3 endPos = new Vector3(nextNode.windowRect.x, nextNode.windowRect.y + nextNode.windowRect.height / 2, 0);
                     float horizontalNodesDist = endPos.x - startPos.x;
                     Vector3 startTangent = startPos + Vector3.right * (Mathf.Abs(horizontalNodesDist) / 2);
                     Vector3 endTangent = endPos + Vector3.left * (Mathf.Abs(horizontalNodesDist) / 2);
@@ -216,7 +223,7 @@ namespace SimpleGraph
 
                 // Adjust panOffset to zoom around the mouse position
                 //Vector2 offset = mousePosition - new Vector2(position.width / 2f, position.height / 2f);
-               //panOffset -= offset * (zoomFactor - prevZoom) / zoomFactor;
+                //panOffset -= offset * (zoomFactor - prevZoom) / zoomFactor;
 
                 e.Use();
             }
@@ -238,7 +245,7 @@ namespace SimpleGraph
 
             foreach (Transform child in nodesParent.transform)
             {
-                GraphNode graphNode = child.GetComponent<GraphNode>();            
+                GraphNode graphNode = child.GetComponent<GraphNode>();
 
                 if (graphNode != null)
                 {
@@ -246,7 +253,7 @@ namespace SimpleGraph
                     GraphUtility.nodes.Add(graphNode);
                 }
             }
-            
+
             Repaint();
         }
 
@@ -275,23 +282,23 @@ namespace SimpleGraph
         {
             foreach (GraphNode node in GraphUtility.nodes)
             {
-            // Check previous nodes
-            for (int i = node.previousNodes.Count - 1; i >= 0; i--)
-            {
-                if (node.previousNodes[i] == null || !node.previousNodes[i].nextNodes.Contains(node))
+                // Check previous nodes
+                for (int i = node.previousNodes.Count - 1; i >= 0; i--)
                 {
-                node.previousNodes.RemoveAt(i);
+                    if (node.previousNodes[i] == null || !node.previousNodes[i].nextNodes.Contains(node))
+                    {
+                        node.previousNodes.RemoveAt(i);
+                    }
                 }
-            }
 
-            // Check next nodes
-            for (int i = node.nextNodes.Count - 1; i >= 0; i--)
-            {
-                if (node.nextNodes[i] == null || !node.nextNodes[i].previousNodes.Contains(node))
+                // Check next nodes
+                for (int i = node.nextNodes.Count - 1; i >= 0; i--)
                 {
-                node.nextNodes.RemoveAt(i);
+                    if (node.nextNodes[i] == null || !node.nextNodes[i].previousNodes.Contains(node))
+                    {
+                        node.nextNodes.RemoveAt(i);
+                    }
                 }
-            }
             }
         }
 
@@ -325,6 +332,7 @@ namespace SimpleGraph
                     menu.AddItem(new GUIContent("Add Inverter Node"), false, () => CreateNode(NodeType.InverterNode, e.mousePosition));
                     menu.AddItem(new GUIContent("Add Task Node"), false, () => CreateNode(NodeType.TaskNode, e.mousePosition));
                     menu.AddItem(new GUIContent("Add End Node"), false, () => CreateNode(NodeType.EndNode, e.mousePosition));
+                    menu.AddItem(new GUIContent("Add Or Node"), false, () => CreateNode(NodeType.OrNode, e.mousePosition));
                     menu.AddItem(new GUIContent("Destroy failed connnections"), false, () => DestroyFailedConnections());
                 }
 
